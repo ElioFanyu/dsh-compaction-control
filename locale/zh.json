@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "压缩管控",
+    "description": "自动压缩的总控面板：触发阈值与保留比例滑块、模型可调用的 compact_now 工具、仅空闲执行、以及可选的零 token 确定性摘要。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

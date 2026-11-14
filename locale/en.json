@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Compaction control",
+    "description": "One panel for automatic context compression: trigger and retained-tail sliders, a model-callable compact_now tool, idle-only handoff, and an optional zero-token deterministic summarizer.",
+    "detail": "docs/DETAIL.md"
+  }
+}

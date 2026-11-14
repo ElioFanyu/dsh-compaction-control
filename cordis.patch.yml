@@ -1,0 +1,24 @@
+# Compaction control — one row mounting the Host half.
+#
+# The browser half needs no row here: `dsh.client` in package.json plus the
+# `./client` export is what the module table compiles into the page.
+#
+# Every key is shown in this bundle's row page on the Plugins screen. The
+# defaults restate the shipped engine so installing the bundle changes nothing
+# until a value is moved.
+- insert:
+    - id: compaction-control
+      name: '@local/dsh-compaction-control'
+      config:
+        # Percentage of the routed context window that starts a compression.
+        thresholdPercent: 80
+        # Percentage of the window kept verbatim as recent turns afterwards.
+        retainPercent: 16
+        # Pressure-driven automatic compression.
+        autoCompact: true
+        # The model-facing compact_now tool.
+        modelTool: true
+        # Run a requested compression only from an idle phase.
+        idleOnly: true
+        # Summarize with code instead of a model call.
+        deterministicSummary: false
