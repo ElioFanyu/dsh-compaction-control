@@ -22,10 +22,31 @@ at which automatic compression starts. The shipped default is 80%. Lower it to
 compress earlier and keep more headroom; raise it to keep a whole turn in
 context for longer.
 
-**Recent turns kept (1%–89%).** After a compression, this share of the window
-stays verbatim as the recent tail and everything older folds into the summary.
-It is always clamped strictly below the trigger, because the engine rejects a
-retention that reaches its own threshold.
+**Tail kept (1%–89%).** This is **how much survives**, not how much is removed.
+When compaction runs, the engine walks backwards from the end of the
+conversation accumulating tokens and stops once it has kept this share; only the
+older part is summarized. Larger therefore means *less* compression — it is
+always a retained fraction.
+
+The exact arithmetic (`messageBudget = window − output reservation`):
+
+```
+trigger    = min(window × thresholdRatio, messageBudget + 1e6)
+retained   = messageBudget × retainRatio
+summarized = trigger − retained
+```
+
+`retainRatio` scales `messageBudget` (window minus the output reservation), not
+the whole window and not the trigger point. A measured example — 1M window, 40%
+threshold, 10% retained:
+
+```
+window 1M            → triggers at 400K
+kept verbatim 100K   ← 10% × 1M
+summarized 300K      ← 400K − 100K
+```
+
+The panel shows these numbers directly, so you never have to compute them.
 
 **Automatic compression.** Off means no pressure-driven compression at all.
 Manual compression still works, so this is a way to keep a long session intact

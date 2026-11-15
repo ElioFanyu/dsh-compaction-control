@@ -14,7 +14,7 @@ behind one switch panel instead of four separate plugins.
 | Control | What it does |
 |---|---|
 | **Trigger threshold** (17–90%) | Percentage of the routed model's context window at which automatic compression starts. Default 80%. |
-| **Recent turns kept** (1–89%) | Share of the window kept verbatim after a compression; older content folds into the summary. Always clamped strictly below the trigger. |
+| **Tail kept** (1–89%) | How much of the message budget survives verbatim — it is a *retained* fraction, so larger means less compression. The older part folds into the summary. |
 | **Automatic compression** | Off disables pressure-driven compression entirely. Manual compression still works. |
 | **Model scheduling** | Registers a `compact_now` tool so the model can request compression itself when it changes topic or the window is nearly full. |
 | **Idle handoff** | A request made mid-turn is parked and replayed once the agent is idle, so compression never interrupts work in progress. |
