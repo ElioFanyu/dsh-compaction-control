@@ -114,8 +114,11 @@ profile 里那行删掉**（它认为「覆盖成同一个值」等于「没有�
 
 ### 与 DSH 升级的关系
 
-- **升级 DSH 本体**（0.2.2-rc.2 → 更高）不影响你的配置，因为配置存在 profile 里，
+- **升级 DSH 本体**（rc.2 → rc.3 → rc.5 均实测过）不影响你的配置，因为配置存在 profile 里，
   不在安装目录里。只要插件的 `engines.dsh` 范围仍然匹配就能继续加载。
+  从 rc.2 升到 rc.5 时，本插件依赖的全部接口都保持兼容：`configEditor.edit`、
+  `loader/volatile-update`、`agent/pre-step`、`agent/created`、`agent/status`、
+  `tools.register`、`webServer.register`，以及压缩引擎的压力公式。
 - **升级这个插件**才可能碰到默认值变化，处理方式见上。
 
 ## 改了会影响哪些会话

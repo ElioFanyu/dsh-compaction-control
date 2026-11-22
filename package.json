@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-compaction-control",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "All-in-one control panel for DeepSeek Harness automatic context compaction: live trigger/retention thresholds, a model-callable compact_now tool, idle-only handoff compaction, and an optional zero-LLM deterministic summarizer.",
   "type": "module",
   "keywords": [

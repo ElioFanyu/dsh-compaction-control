@@ -82,6 +82,7 @@ default, an unpinned value follows it; an explicitly overridden value does not.
 |---|---|
 | 0.2.2-rc.2 | tested |
 | 0.2.2-rc.3 | tested |
+| 0.2.2-rc.5 | tested |
 
 `engines.dsh` is `>=0.2.2-rc.2 <0.3.0-0`. The plugin depends on these stable
 APIs: the `compaction` service contract, `agent/pre-step` (waterfall),
