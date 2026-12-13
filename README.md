@@ -48,11 +48,14 @@ mounted engine.
 Two values beyond the percentages are set for correctness:
 
 - `headroomTokens` is pushed far below zero. The shipped pressure formula caps
-  the threshold at `contextWindow − reservedCompletionTokens − headroomTokens`,
-  and a route declaring a large `maxTokens` (128 000 is common) would otherwise
-  pin that cap under the slider, leaving its upper half inert. A negative
-  headroom cancels the reservation so the percentage is the only deciding term.
-  The summarizer's own output cap is restated separately.
+  the threshold at `messageBudget − headroomTokens` (where the message budget is
+  the window minus the routed output reservation), and a route declaring a large
+  `maxTokens` (128 000 is common) would otherwise pin that cap under the slider,
+  leaving its upper half inert. A negative headroom cancels the reservation so
+  the percentage is the only deciding term. The summarizer's own output cap is
+  restated separately. DSH 0.3 rejects a *declared* negative headroom, which does
+  not apply here: the value is written into the engine's resolved snapshot, where
+  it is only ever used as arithmetic.
 - `retainTokens` is cleared, because it would otherwise win over the retained
   percentage in the resolver.
 
@@ -83,11 +86,33 @@ default, an unpinned value follows it; an explicitly overridden value does not.
 | 0.2.2-rc.2 | tested |
 | 0.2.2-rc.3 | tested |
 | 0.2.2-rc.5 | tested |
+| 0.3.0-rc.1 | tested |
 
-`engines.dsh` is `>=0.2.2-rc.2 <0.3.0-0`. The plugin depends on these stable
-APIs: the `compaction` service contract, `agent/pre-step` (waterfall),
-`agent/status`, `agent/created`, `session/event`, `loader/volatile-update`,
-`webServer.register`, `tools.register`, and `configEditor.edit`.
+`engines.dsh` is `>=0.2.2-rc.2 <0.4.0-0`. The range has to list a prerelease the
+runtime actually ships: semver only lets `0.3.0-rc.1` satisfy a range whose own
+prerelease comparator shares its `major.minor.patch`, so `^0.2.2-rc.2` would
+reject it while `<0.4.0-0` accepts every 0.3 prerelease.
+
+The plugin depends on these stable APIs: the `compaction` service contract,
+`agent/pre-step` (waterfall), `agent/status`, `agent/created`, `session/event`,
+`loader/volatile-update`, `webServer.register`, `tools.register`,
+`configEditor.edit`, and `tokenMeter.measure` / `tokenMeter.contextPressure`.
+
+### DSH 0.3 contract changes
+
+Two engine surfaces moved between 0.2.2 and 0.3.0; version 1.3.0 handles both:
+
+- **The idle claim moved inside `compactNow`.** The backend now wraps its own
+  `agent.runMaintenance`, takes an `AbortSignal`, and throws
+  `ManualCompactionError` (`busy` / `cancelled` / …). A caller that wraps it in
+  a second maintenance task — what 1.2.0 did — is rejected synchronously every
+  time, so this plugin now calls it directly and parks the request again on
+  `busy`.
+- **The resolved policy gained `auto`,** which the engine reads only in its
+  constructor, and `headroomTokens` became non-negative in the schema. The
+  automatic-compression switch therefore still works by making the ratio
+  unreachable, while the negative headroom survives only because the plugin
+  replaces the already-resolved snapshot rather than declaring a config.
 
 ## Limitations
 

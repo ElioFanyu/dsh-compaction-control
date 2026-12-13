@@ -59,10 +59,13 @@ DeepSeek Harness 自带自动上下文压缩引擎（`@deepseek-ai/dsh-compactio
 除了两个百分比，插件还会设置两处：
 
 - 把 `headroomTokens` 推到远低于零。官方压力公式把阈值封顶在
-  `contextWindow - reservedCompletionTokens - headroomTokens`，
+  `messageBudget - headroomTokens`（`messageBudget` 是窗口减去输出预留），
   若某条路由声明了较大的 `maxTokens`（128000 很常见），这个封顶会落在滑块量程之下，
   让上半段形同虚设。负的 headroom 直接抵消这项预留，使百分比成为唯一决定项。
   摘要自身的输出上限会另行复原，不受影响。
+  DSH 0.3 拒绝**声明**负的 headroom（schema 里 `min(0)`，`resolveConfig` 里还有
+  `assertNonNegativeInteger`）。这里不受影响：该值是写进引擎已经解析好的快照，
+  在那里只参与计算，不会再被校验一次。
 - 清掉 `retainTokens`，否则它在解析时会盖过保留百分比。
 
 ## 保存语义
@@ -119,6 +122,12 @@ profile 里那行删掉**（它认为「覆盖成同一个值」等于「没有�
   从 rc.2 升到 rc.5 时，本插件依赖的全部接口都保持兼容：`configEditor.edit`、
   `loader/volatile-update`、`agent/pre-step`、`agent/created`、`agent/status`、
   `tools.register`、`webServer.register`，以及压缩引擎的压力公式。
+- **0.3.0-rc.1** 实测过：空闲占用从调用方搬进了 `compactNow` 内部（它自己包
+  `agent.runMaintenance`、收 `AbortSignal`、以 `ManualCompactionError` 报 `busy`/`cancelled`），
+  解析后的策略多了一个 `auto`（只在构造函数里读）。1.3.0 已按这两点改完。
+- **范围必须写运行时真实存在的预发布版本**：semver 只允许 `0.3.0-rc.1` 命中
+  预发布比较器与自己 `major.minor.patch` 相同的范围，所以 `^0.2.2-rc.2` 会拒绝所有
+  0.3 预发布，而上界写成 `<0.4.0-0` 就能覆盖。
 - **升级这个插件**才可能碰到默认值变化，处理方式见上。
 
 ## 改了会影响哪些会话

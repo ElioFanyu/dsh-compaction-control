@@ -80,11 +80,16 @@ takes effect on the next check.
 Two things the plugin sets beyond the percentages:
 
 - `headroomTokens` is pushed far below zero. The shipped pressure formula caps
-  the threshold at `contextWindow - reservedCompletionTokens - headroomTokens`,
+  the threshold at `messageBudget - headroomTokens` (the message budget is the
+  window minus the routed output reservation),
   and a route declaring a large `maxTokens` (128 000 is common) would otherwise
   pin that cap well under the slider, leaving the upper half inert. A negative
   headroom cancels the reservation so the percentage is the only deciding term.
   The summariser's own output cap is restated separately, so it is unaffected.
+  DSH 0.3 refuses a *declared* negative headroom (`min(0)` in the schema plus an
+  `assertNonNegativeInteger` in `resolveConfig`). That does not apply here: the
+  value is written into the engine's already-resolved snapshot, where it is only
+  ever used as arithmetic, never validated again.
 - `retainTokens` is cleared, because it would otherwise win over the retained
   percentage in the resolver.
 
@@ -144,7 +149,13 @@ around the `configEditor`'s pruning would fight DSH's own write logic.
 
 - **Upgrading DSH itself** does not touch your settings: they live in the
   profile, not the installation. It keeps loading as long as the plugin's
-  `engines.dsh` range still matches.
+  `engines.dsh` range still matches. Versions up to 0.2.2-rc.5 and 0.3.0-rc.1
+  are tested; the 0.3 step moved the idle claim inside `compactNow` and added
+  `auto` to the resolved policy, both absorbed in 1.3.0.
+- **The range must name a prerelease the runtime ships.** semver only lets
+  `0.3.0-rc.1` satisfy a range whose prerelease comparator shares its
+  `major.minor.patch`, so `^0.2.2-rc.2` rejects every 0.3 prerelease; the
+  closed upper bound `<0.4.0-0` does not.
 - **Upgrading this plugin** is the only case that can move a default.
 
 ## Which sessions a change affects
